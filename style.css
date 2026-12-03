@@ -33,3 +33,9 @@ h2{font-size:17px;margin:22px 4px 8px}
 #swap{justify-self:center;border:0;background:var(--g2);color:#fff;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer}
 .cnote{color:var(--m);font-size:12px;text-align:center;direction:ltr}
 body{overflow-x:hidden}.conv,.crow{min-width:0;max-width:100%}.crow input,.crow output{flex:1 1 0;width:0}.crow select{flex:0 0 96px;width:96px;min-width:0}.cnote{direction:auto;unicode-bidi:plaintext}
+.tr{padding:18px 14px}.th{padding:12px 14px}
+.tr .n{display:flex;align-items:center;gap:10px}.tr .nt small{display:block;color:var(--m);font-size:12px;margin-top:2px}
+.fl{border-radius:4px;object-fit:cover;box-shadow:0 0 0 1px #0002;flex:none;vertical-align:middle}
+.hero .label{display:flex;gap:8px;justify-content:center;align-items:center}
+#gold .tr{padding:16px 14px}
+.tr{grid-template-columns:2.1fr 1fr 1fr .9fr;gap:6px}.tr .nt{min-width:0}.tr .nt small{white-space:nowrap}.fl{width:34px;height:24px}.hero .fl{width:30px;height:21px}

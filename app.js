@@ -5,6 +5,7 @@ const CURS = [
   {c:"EUR",ar:"اليورو",en:"Euro"},{c:"SAR",ar:"الريال السعودي",en:"Saudi Riyal"},
   {c:"TRY",ar:"الليرة التركية",en:"Turkish Lira"},{c:"AED",ar:"الدرهم الإماراتي",en:"UAE Dirham"}
 ];
+const FLAG={USD:"us",EUR:"eu",SAR:"sa",TRY:"tr",AED:"ae",SYP:"sy"};
 const KARATS = [{k:24,p:1},{k:21,p:0.875},{k:18,p:0.75},{k:14,p:0.585}];
 const OZ = 31.1035, SPREAD = 0.01;
 const T = {
@@ -66,7 +67,7 @@ var render=function(){
     if(m){b=m.buy;s=m.sell; if(r.chg&&r.chg[x.c]!=null) cc=r.chg[x.c];}
     else {const per=fx&&fx[x.c]; if(!per) return; const mid=(u.buy+u.sell)/2/per; b=mid*(1-SPREAD); s=mid*(1+SPREAD);}
     const d=document.createElement("div"); d.className="tr";
-    d.innerHTML=`<span class="n">${x.c}<small>${lang==="ar"?x.ar:x.en}</small></span><span>${f(b)}</span><span>${f(s)}</span><span class="chg ${cc>0?"up":cc<0?"dn":""}">${cc==null?"--":cc.toFixed(2)+"%"}</span>`;
+    d.innerHTML=`<span class="n"><img class="fl" src="flag-${FLAG[x.c]}.svg" alt="" width="36" height="26"><span class="nt">${x.c}<small>${lang==="ar"?x.ar:x.en}</small></span></span><span>${f(b)}</span><span>${f(s)}</span><span class="chg ${cc>0?"up":cc<0?"dn":""}">${cc==null?"--":cc.toFixed(2)+"%"}</span>`;
     box.appendChild(d);});
   $("xau").textContent="$"+f(xau); chg($("xau-chg"),pct(xau,r.prev_xau_usd));
   const g=$("gold"); g.querySelectorAll(".tr:not(.th)").forEach(e=>e.remove());
