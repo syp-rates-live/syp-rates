@@ -1,7 +1,14 @@
 const REFRESH_MS = 60000;
 const GOLD_API = "https://api.gold-api.com/price/XAU";
 const FX_API = "https://open.er-api.com/v6/latest/USD";
-const CURS = [
+const CUR={
+USD:["us","الدولار الأمريكي","US Dollar"],EUR:["eu","اليورو","Euro"],SAR:["sa","الريال السعودي","Saudi Riyal"],AED:["ae","الدرهم الإماراتي","UAE Dirham"],EGP:["eg","الجنيه المصري","Egyptian Pound"],TRY:["tr","الليرة التركية","Turkish Lira"],
+GBP:["gb","الجنيه الإسترليني","British Pound"],JOD:["jo","الدينار الأردني","Jordanian Dinar"],LBP:["lb","الليرة اللبنانية","Lebanese Pound"],KWD:["kw","الدينار الكويتي","Kuwaiti Dinar"],QAR:["qa","الريال القطري","Qatari Riyal"],IQD:["iq","الدينار العراقي","Iraqi Dinar"],BHD:["bh","الدينار البحريني","Bahraini Dinar"],OMR:["om","الريال العماني","Omani Rial"],LYD:["ly","الدينار الليبي","Libyan Dinar"],CHF:["ch","الفرنك السويسري","Swiss Franc"],SEK:["se","الكرونة السويدية","Swedish Krona"],NOK:["no","الكرونة النرويجية","Norwegian Krone"],DKK:["dk","الكرونة الدنماركية","Danish Krone"],CAD:["ca","الدولار الكندي","Canadian Dollar"],AUD:["au","الدولار الأسترالي","Australian Dollar"],NZD:["nz","الدولار النيوزيلندي","New Zealand Dollar"],RUB:["ru","الروبل الروسي","Russian Ruble"],CNY:["cn","اليوان الصيني","Chinese Yuan"],JPY:["jp","الين الياباني","Japanese Yen"],SGD:["sg","الدولار السنغافوري","Singapore Dollar"],MYR:["my","الرينغيت الماليزي","Malaysian Ringgit"],DZD:["dz","الدينار الجزائري","Algerian Dinar"],MAD:["ma","الدرهم المغربي","Moroccan Dirham"],TND:["tn","الدينار التونسي","Tunisian Dinar"],BRL:["br","الريال البرازيلي","Brazilian Real"],ZAR:["za","الراند الجنوب أفريقي","South African Rand"]};
+const MAIN=["USD","EUR","SAR","AED","EGP","TRY"];
+const LOCAL=new Set(["us","eu","sa","tr","ae","sy","eg"]);
+const flagSrc=c=>{const f=CUR[c]&&CUR[c][0]; if(!f) return ""; return LOCAL.has(f)?`flag-${f}.svg`:`https://flagcdn.com/w80/${f}.png`;};
+let showAll=location.hash==="#all";
+const CURS_OLD = [
   {c:"EUR",ar:"اليورو",en:"Euro"},{c:"SAR",ar:"الريال السعودي",en:"Saudi Riyal"},
   {c:"TRY",ar:"الليرة التركية",en:"Turkish Lira"},{c:"AED",ar:"الدرهم الإماراتي",en:"UAE Dirham"}
 ];
@@ -9,9 +16,9 @@ const FLAG={USD:"us",EUR:"eu",SAR:"sa",TRY:"tr",AED:"ae",SYP:"sy"};
 const KARATS = [{k:24,p:1},{k:21,p:0.875},{k:18,p:0.75},{k:14,p:0.585}];
 const OZ = 31.1035, SPREAD = 0.01;
 const T = {
- ar:{usd:"الدولار الأمريكي",conv:"محوّل العملات",rateused:"السعر المستخدم",buy:"شراء",sell:"مبيع",cur:"العملات",currency:"العملة",chg:"التغير",gold:"الذهب",ounce:"الأونصة (دولار)",karat:"العيار",usdg:"$/غ",
+ ar:{more:"عرض كل العملات",less:"عرض أقل",usd:"الدولار الأمريكي",conv:"محوّل العملات",rateused:"السعر المستخدم",buy:"شراء",sell:"مبيع",cur:"العملات",currency:"العملة",chg:"التغير",gold:"الذهب",ounce:"الأونصة (دولار)",karat:"العيار",usdg:"$/غ",
      note:"الأسعار إرشادية وقد تختلف بين المحافظات والصرافين. لا يعتبر هذا الموقع عرضاً للبيع أو الشراء.",upd:"آخر تحديث",stale:"تعذر التحديث، يعرض آخر بيانات"},
- en:{usd:"US Dollar",conv:"Converter",rateused:"Rate used",buy:"Buy",sell:"Sell",cur:"Currencies",currency:"Currency",chg:"Change",gold:"Gold",ounce:"Ounce (USD)",karat:"Karat",usdg:"$/g",
+ en:{more:"View all currencies",less:"Show less",usd:"US Dollar",conv:"Converter",rateused:"Rate used",buy:"Buy",sell:"Sell",cur:"Currencies",currency:"Currency",chg:"Change",gold:"Gold",ounce:"Ounce (USD)",karat:"Karat",usdg:"$/g",
      note:"Prices are indicative and may differ between cities and exchangers. Not an offer to buy or sell.",upd:"Updated",stale:"Update failed, showing last data"}
 };
 let lang = localStorage.getItem("lang") || "ar", last = null;
@@ -38,12 +45,12 @@ async function marketFallback(){
   return {mk:{USD:{buy:q.buy,sell:q.sell}},ts:q.observedAt,src:"Bank Syria"};
 }
 async function changes(){
-  if(Date.now()-chgCache.t<600000) return chgCache.v;
+  if(Date.now()-chgCache.t<600000 && (!showAll||chgCache.all)) return chgCache.v;
   const out={};
-  await Promise.all(["USD","EUR","SAR","TRY","AED"].map(async c=>{
+  const codes=showAll?Object.keys(CUR):MAIN; await Promise.all(codes.map(async c=>{
     try{ const s=await j(SYPNOW+`rates/series?pair=${c}_SYP&type=market&range=1d`); out[c]=s.data.stats.changePct; }catch(e){}
   }));
-  if(Object.keys(out).length){chgCache={t:Date.now(),v:out};}
+  if(Object.keys(out).length){chgCache={t:Date.now(),v:out,all:showAll};}
   return out;
 }
 async function load(){
@@ -63,12 +70,16 @@ var render=function(){
   $("sample").hidden=!r._sample; $("src").hidden=!r.src; if(r.src) $("src").innerHTML=(lang==="ar"?"المصدر: ":"Source: ")+"<a href=\"https://sypnow.com\" target=\"_blank\" rel=\"noopener\">"+(r.src==="SYPNow"?"SYPNow":"Bank Syria")+"</a>";
   const uc = r.chg&&r.chg.USD!=null ? r.chg.USD : pct(u.sell,u.prev_sell); chg($("usd-chg"),uc);
   const box=$("cur"); box.querySelectorAll(".tr:not(.th)").forEach(e=>e.remove());
-  CURS.forEach(x=>{ let b,s,cc=uc; const m=r.mk&&r.mk[x.c];
-    if(m){b=m.buy;s=m.sell; if(r.chg&&r.chg[x.c]!=null) cc=r.chg[x.c];}
-    else {const per=fx&&fx[x.c]; if(!per) return; const mid=(u.buy+u.sell)/2/per; b=mid*(1-SPREAD); s=mid*(1+SPREAD);}
+  const rows=showAll?[...MAIN,...Object.keys(CUR).filter(c=>!MAIN.includes(c))]:MAIN;
+  rows.forEach(c=>{ const m=r.mk&&r.mk[c]; let b,s,cc=null;
+    if(m){b=m.buy;s=m.sell; cc=r.chg&&r.chg[c]!=null?r.chg[c]:(c==="USD"?uc:null);}
+    else if(MAIN.includes(c)){const per=fx&&fx[c]; if(!per) return; const mid=(u.buy+u.sell)/2/per; b=mid*(1-SPREAD); s=mid*(1+SPREAD); cc=uc;}
+    else return;
+    const dp=s<0.01?5:s<1?4:2, x=CUR[c];
     const d=document.createElement("div"); d.className="tr";
-    d.innerHTML=`<span class="n"><img class="fl" src="flag-${FLAG[x.c]}.svg" alt="" width="36" height="26"><span class="nt">${x.c}<small>${lang==="ar"?x.ar:x.en}</small></span></span><span>${f(b)}</span><span>${f(s)}</span><span class="chg ${cc>0?"up":cc<0?"dn":""}">${cc==null?"--":cc.toFixed(2)+"%"}</span>`;
+    d.innerHTML=`<span class="n"><img class="fl" src="${flagSrc(c)}" alt="" width="34" height="24" loading="lazy" onerror="this.style.visibility='hidden'"><span class="nt">${c}<small>${lang==="ar"?x[1]:x[2]}</small></span></span><span>${f(b,dp)}</span><span>${f(s,dp)}</span><span class="chg ${cc>0?"up":cc<0?"dn":""}">${cc==null?"--":cc.toFixed(2)+"%"}</span>`;
     box.appendChild(d);});
+  $("more").textContent=showAll?t.less:t.more;
   $("xau").textContent="$"+f(xau); chg($("xau-chg"),pct(xau,r.prev_xau_usd));
   const g=$("gold"); g.querySelectorAll(".tr:not(.th)").forEach(e=>e.remove());
   if(xau) KARATS.forEach(k=>{ const usdg=xau/OZ*k.p, mid=usdg*(u.buy+u.sell)/2;
@@ -85,7 +96,7 @@ setLang(); tick(); setInterval(tick,REFRESH_MS);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});
 
 // ---- converter ----
-const CODES=["SYP","USD","EUR","SAR","TRY","AED"];
+const CODES=["SYP",...MAIN,...Object.keys(CUR).filter(c=>!MAIN.includes(c))];
 function rateSYP(c){ // returns {buy,sell} SYP per 1 unit
   if(!last) return null; const u=last.r.usd; if(c==="USD") return {buy:u.buy,sell:u.sell};
   if(last.r.mk&&last.r.mk[c]) return last.r.mk[c]; const per=last.fx&&last.fx[c]; if(!per) return null; const mid=(u.buy+u.sell)/2/per; return {buy:mid*(1-SPREAD),sell:mid*(1+SPREAD)};
@@ -106,3 +117,5 @@ function convert(){
   ["amt","from","to"].forEach(id=>$(id).addEventListener("input",convert));
   $("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=a;convert();};
   const _r=render; render=function(){_r();convert();}; })();
+
+$("more").onclick=async()=>{showAll=!showAll; render(); if(showAll){ try{ await changes(); }catch(e){} tick(); } };
