@@ -46,3 +46,8 @@ body{overflow-x:hidden}.conv,.crow{min-width:0;max-width:100%}.crow input,.crow 
 .hero .chg{background:#ffffff26;color:#fff;font-size:inherit}.hero .chg.up{background:var(--up)}.hero .chg.dn{background:var(--dn)}
 .tr .chg{justify-self:center}
 .crow select{flex:0 0 58%;width:58%;font-size:15px;text-overflow:ellipsis}.crow input,.crow output{font-size:20px}
+
+.live{display:inline-flex;align-items:center;gap:8px;background:#ffffff22;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;margin-bottom:8px}
+.ld{width:10px;height:10px;border-radius:50%;background:#34e07f;box-shadow:0 0 0 0 #34e07f99;animation:lp 1.6s infinite}
+@keyframes lp{0%{box-shadow:0 0 0 0 #34e07fb0}70%{box-shadow:0 0 0 9px #34e07f00}100%{box-shadow:0 0 0 0 #34e07f00}}
+#src{font-size:10px;opacity:.55;margin:14px 8px 0}#src a{color:inherit}

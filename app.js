@@ -17,9 +17,9 @@ const FLAG={USD:"us",EUR:"eu",SAR:"sa",TRY:"tr",AED:"ae",SYP:"sy"};
 const KARATS = [{k:24,p:1},{k:21,p:0.875},{k:18,p:0.75},{k:14,p:0.585}];
 const OZ = 31.1035, SPREAD = 0.01;
 const T = {
- ar:{more:"عرض كل العملات",less:"عرض أقل",usd:"الدولار الأمريكي",conv:"محوّل العملات",rateused:"السعر المستخدم",buy:"شراء",sell:"مبيع",cur:"العملات",currency:"العملة",chg:"التغير",gold:"الذهب",ounce:"الأونصة (دولار)",karat:"العيار",usdg:"$/غ",
+ ar:{live:"مباشر - يتحدث تلقائياً كل دقيقة",ago:"آخر تحديث",more:"عرض كل العملات",less:"عرض أقل",usd:"الدولار الأمريكي",conv:"محوّل العملات",rateused:"السعر المستخدم",buy:"شراء",sell:"مبيع",cur:"العملات",currency:"العملة",chg:"التغير",gold:"الذهب",ounce:"الأونصة (دولار)",karat:"العيار",usdg:"$/غ",
      note:"الأسعار إرشادية وقد تختلف بين المحافظات والصرافين. لا يعتبر هذا الموقع عرضاً للبيع أو الشراء.",upd:"آخر تحديث",stale:"تعذر التحديث، يعرض آخر بيانات"},
- en:{more:"View all currencies",less:"Show less",usd:"US Dollar",conv:"Converter",rateused:"Rate used",buy:"Buy",sell:"Sell",cur:"Currencies",currency:"Currency",chg:"Change",gold:"Gold",ounce:"Ounce (USD)",karat:"Karat",usdg:"$/g",
+ en:{live:"Live - auto-updates every minute",ago:"Last updated",more:"View all currencies",less:"Show less",usd:"US Dollar",conv:"Converter",rateused:"Rate used",buy:"Buy",sell:"Sell",cur:"Currencies",currency:"Currency",chg:"Change",gold:"Gold",ounce:"Ounce (USD)",karat:"Karat",usdg:"$/g",
      note:"Prices are indicative and may differ between cities and exchangers. Not an offer to buy or sell.",upd:"Updated",stale:"Update failed, showing last data"}
 };
 let lang = localStorage.getItem("lang") || "ar", last = null;
@@ -86,7 +86,7 @@ var render=function(){
   if(xau) KARATS.forEach(k=>{ const usdg=xau/OZ*k.p, mid=usdg*(u.buy+u.sell)/2;
     const d=document.createElement("div"); d.className="tr";
     d.innerHTML=`<span class="n">${k.k}K</span><span>${f(mid*(1-SPREAD),0)}</span><span>${f(mid*(1+SPREAD),0)}</span><span>$${f(usdg)}</span>`; g.appendChild(d);});
-  $("updated").textContent=t.upd+": "+last.ts.toLocaleString(lang==="ar"?"ar-SY-u-nu-latn":"en-GB");
+  showAgo();
 }
 function setLang(){ const t=T[lang]; document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]); $("lang").textContent=lang==="ar"?"EN":"عربي";
@@ -120,3 +120,8 @@ function fillSelects(){ for(const id of ["from","to"]){ const el=$(id), v=el.val
   const _r=render; render=function(){_r();convert();}; })();
 
 $("more").onclick=async()=>{showAll=!showAll; render(); if(showAll){ try{ await changes(); }catch(e){} tick(); } };
+
+function showAgo(){ if(!last) return; const t=T[lang]; const mins=Math.max(0,Math.round((Date.now()-last.ts.getTime())/60000));
+  let txt; try{ const rtf=new Intl.RelativeTimeFormat(lang==="ar"?"ar-u-nu-latn":"en",{numeric:"always"}); txt=mins<1?(lang==="ar"?"الآن":"just now"):(mins<60?rtf.format(-mins,"minute"):rtf.format(-Math.round(mins/60),"hour")); }catch(e){ txt=mins+" min"; }
+  $("updated").textContent=t.ago+": "+txt; $("dot").className="dot"+(mins>60?" off":""); }
+setInterval(showAgo,30000);
