@@ -40,3 +40,8 @@ body{overflow-x:hidden}.conv,.crow{min-width:0;max-width:100%}.crow input,.crow 
 #gold .tr{padding:16px 14px}
 .tr{grid-template-columns:2.1fr 1fr 1fr .9fr;gap:6px}.tr .nt{min-width:0}.tr .nt small{white-space:nowrap}.fl{width:34px;height:24px}.hero .fl{width:30px;height:21px}
 .more{display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:var(--g2);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+
+.chg{display:inline-block;justify-self:start;padding:5px 10px;border-radius:8px;font-size:14px;line-height:1.2;background:#8882;color:var(--m);text-align:center;min-width:68px}
+.chg.up{background:var(--up);color:#fff}.chg.dn{background:var(--dn);color:#fff}
+.hero .chg{background:#ffffff26;color:#fff;font-size:inherit}.hero .chg.up{background:var(--up)}.hero .chg.dn{background:var(--dn)}
+.tr .chg{justify-self:center}

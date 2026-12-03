@@ -77,7 +77,7 @@ var render=function(){
     else return;
     const dp=s<0.01?5:s<1?4:2, x=CUR[c];
     const d=document.createElement("div"); d.className="tr";
-    d.innerHTML=`<span class="n"><img class="fl" src="${flagSrc(c)}" alt="" width="34" height="24" loading="lazy" onerror="this.style.visibility='hidden'"><span class="nt">${c}<small>${lang==="ar"?x[1]:x[2]}</small></span></span><span>${f(b,dp)}</span><span>${f(s,dp)}</span><span class="chg ${cc>0?"up":cc<0?"dn":""}">${cc==null?"--":cc.toFixed(2)+"%"}</span>`;
+    d.innerHTML=`<span class="n"><img class="fl" src="${flagSrc(c)}" alt="" width="34" height="24" loading="lazy" onerror="this.style.visibility='hidden'"><span class="nt">${c}<small>${lang==="ar"?x[1]:x[2]}</small></span></span><span>${f(b,dp)}</span><span>${f(s,dp)}</span><span class="chg ${cc>0?"up":cc<0?"dn":""}">${cc==null?"--":(cc>0?"+":"")+cc.toFixed(2)+"%"}</span>`;
     box.appendChild(d);});
   $("more").textContent=showAll?t.less:t.more;
   $("xau").textContent="$"+f(xau); chg($("xau-chg"),pct(xau,r.prev_xau_usd));
