@@ -54,3 +54,10 @@ body{overflow-x:hidden}.conv,.crow{min-width:0;max-width:100%}.crow input,.crow 
 
 .tabs{display:flex;gap:8px;margin:0 0 10px}.tab{flex:1;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:700;background:var(--c);color:var(--m);cursor:pointer;box-shadow:0 1px 3px #0001}.tab.on{background:var(--g2);color:#fff}
 [hidden]{display:none!important}.conv#pane-gold .crow select{flex:0 0 58%}#gk{flex:0 0 40%!important;width:40%!important}
+
+.gh{display:flex;align-items:center;gap:8px}.fl.gb{object-fit:contain}
+
+.ounce{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#e07000,#f0b000);color:#fff;border-radius:16px;padding:20px 22px;margin:0 0 12px;box-shadow:0 4px 14px #e0700033}
+.ounce small{display:block;opacity:.9;font-size:14px}.ounce b{display:block;font-size:34px;direction:ltr;margin-top:4px}
+.ounce .oc{text-align:end}.ounce .chg,.ounce .chg.up,.ounce .chg.dn{background:transparent;font-size:28px;padding:0;min-width:0;display:block;color:#fff}.ounce .chg.up{color:#d9ffe0}.ounce .chg.dn{color:#ffd6d6}
+#gold .tr{grid-template-columns:1.5fr 1fr 1fr}#gold .tr .nt .chg{display:block;margin:4px 0;font-size:13px;padding:3px 8px;min-width:0;width:max-content;justify-self:start}

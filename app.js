@@ -17,9 +17,9 @@ const FLAG={USD:"us",EUR:"eu",SAR:"sa",TRY:"tr",AED:"ae",SYP:"sy"};
 const KARATS = [{k:24,p:1},{k:21,p:0.875},{k:18,p:0.75},{k:14,p:0.585}];
 const OZ = 31.1035, SPREAD = 0.01;
 const T = {
- ar:{live:"مباشر - يتحدث تلقائياً كل دقيقة",ago:"آخر تحديث",more:"عرض كل العملات",less:"عرض أقل",usd:"الدولار الأمريكي",conv:"محوّل العملات",tabcur:"محوّل عملات",tabgold:"محوّل ذهب",gram:"الوزن بالغرام",rateused:"السعر المستخدم",buy:"شراء",sell:"مبيع",cur:"العملات",currency:"العملة",chg:"التغير",gold:"الذهب",ounce:"الأونصة (دولار)",karat:"العيار",usdg:"$/غ",
+ ar:{live:"مباشر - يتحدث تلقائياً كل دقيقة",ago:"آخر تحديث",more:"عرض كل العملات",less:"عرض أقل",usd:"الدولار الأمريكي",conv:"محوّل العملات",tabcur:"محوّل عملات",tabgold:"محوّل ذهب",gram:"الوزن بالغرام",rateused:"السعر المستخدم",buy:"شراء",sell:"مبيع",cur:"العملات",currency:"العملة",chg:"التغير",gold:"الذهب",h24:"تغير 24 ساعة",ounce:"الأونصة (دولار)",karat:"العيار",usdg:"$/غ",
      note:"الأسعار إرشادية وقد تختلف بين المحافظات والصرافين. لا يعتبر هذا الموقع عرضاً للبيع أو الشراء.",upd:"آخر تحديث",stale:"تعذر التحديث، يعرض آخر بيانات"},
- en:{live:"Live - auto-updates every minute",ago:"Last updated",more:"View all currencies",less:"Show less",usd:"US Dollar",conv:"Converter",tabcur:"Currency converter",tabgold:"Gold converter",gram:"Weight in grams",rateused:"Rate used",buy:"Buy",sell:"Sell",cur:"Currencies",currency:"Currency",chg:"Change",gold:"Gold",ounce:"Ounce (USD)",karat:"Karat",usdg:"$/g",
+ en:{live:"Live - auto-updates every minute",ago:"Last updated",more:"View all currencies",less:"Show less",usd:"US Dollar",conv:"Converter",tabcur:"Currency converter",tabgold:"Gold converter",gram:"Weight in grams",rateused:"Rate used",buy:"Buy",sell:"Sell",cur:"Currencies",currency:"Currency",chg:"Change",gold:"Gold",h24:"24h change",ounce:"Ounce (USD)",karat:"Karat",usdg:"$/g",
      note:"Prices are indicative and may differ between cities and exchangers. Not an offer to buy or sell.",upd:"Updated",stale:"Update failed, showing last data"}
 };
 let lang = localStorage.getItem("lang") || "ar", last = null;
@@ -55,7 +55,7 @@ async function changes(){
   return out;
 }
 async function load(){
-  const [m,gold,fx,ch,sg,gh] = await Promise.allSettled([marketRates().catch(()=>marketFallback()),j(GOLD_API),j(FX_API),changes(),j(SYPNOW+"gold"),j("gold.json?t="+Math.floor(Date.now()/300000))]);
+  const [m,gold,fx,ch,sg,gh,kr] = await Promise.allSettled([marketRates().catch(()=>marketFallback()),j(GOLD_API),j(FX_API),changes(),j(SYPNOW+"gold"),j("gold.json?t="+Math.floor(Date.now()/300000)),j("https://api.kraken.com/0/public/OHLC?pair=PAXGUSD&interval=60")]);
   let r;
   if(m.status==="fulfilled"){
     const x=m.value; r={usd:{buy:x.mk.USD.buy,sell:x.mk.USD.sell}, mk:x.mk, chg:(ch.value||{}), updated:x.ts, src:x.src};
@@ -64,9 +64,11 @@ async function load(){
   }
   const sgd=sg.status==="fulfilled"&&sg.value.success&&!sg.value.data.stale?sg.value.data:null;
   const xau=gold.value?.price ?? sgd?.goldUsdPerOz;
-  let xchg=null; const pts=(gh.value&&gh.value.points)||[];
-  if(xau&&pts.length){ const target=Date.now()-86400000; let ref=null; for(const p of pts){ if(new Date(p.t).getTime()<=target) ref=p; } if(!ref) ref=pts[0]; const age=Date.now()-new Date(ref.t).getTime(); if(age>=3*3600000) xchg=(xau-ref.p)/ref.p*100; }
-  last = {r, xau, sgd, xchg, fx: fx.value?.rates, ts:new Date(r.updated)};
+  let xchg=null, xsrc="";
+  try{ const kd=kr.value&&kr.value.result; const kc=kd&&kd[Object.keys(kd).find(k=>k!=="last")]; if(kc&&kc.length>30){ const now=Date.now()/1000; let ref=null; for(const c of kc){ if(c[0]>=now-86400-1800){ref=c;break;} } const cur=parseFloat(kc[kc.length-1][4]); if(ref&&cur){ xchg=(cur-parseFloat(ref[1]))/parseFloat(ref[1])*100; xsrc="24h"; } } }catch(e){}
+  const pts=(gh.value&&gh.value.points)||[];
+  if(xchg==null&&xau&&pts.length){ const target=Date.now()-86400000; let ref=null; for(const p of pts){ if(new Date(p.t).getTime()<=target) ref=p; } if(!ref) ref=pts[0]; xchg=(xau-ref.p)/ref.p*100; xsrc="hist"; }
+  last = {r, xau, sgd, xchg, xsrc, fx: fx.value?.rates, ts:new Date(r.updated)};
   render(); $("dot").className="dot";
 }
 var render=function(){
@@ -92,7 +94,7 @@ var render=function(){
   if(xau) KARATS.forEach(k=>{ const usdg=xau/OZ*k.p; let sypg=usdg*usdMid;
     const sg=last.sgd&&last.sgd.karatPerGramSyp; if(sg&&sg["k"+k.k]) sypg=sg["k"+k.k]; else if(sg&&sg.k24) sypg=sg.k24*k.p;
     const d=document.createElement("div"); d.className="tr";
-    d.innerHTML=`<span class="n"><span class="nt">${k.k}K<small>$${f(usdg)} / g</small></span></span><span>${f(sypg*(1-SPREAD),0)}</span><span>${f(sypg*(1+SPREAD),0)}</span><span class="chg ${gch>0?"up":gch<0?"dn":""}">${gch==null?"--":(gch>0?"+":"")+gch.toFixed(2)+"%"}</span>`; g.appendChild(d);});
+    const gcls=gch>0?"up":gch<0?"dn":"", gtxt=gch==null?"--":(gch>0?"+":"")+gch.toFixed(2)+"%"; d.innerHTML=`<span class="n"><img class="fl gb" src="gold-bar.svg?v=20261203d" alt="" width="34" height="24"><span class="nt">${k.k}K<span class="chg ${gcls}">${gtxt}</span><small><bdi>$${f(usdg)} / g</bdi></small></span></span><span>${f(sypg*(1-SPREAD),0)}</span><span>${f(sypg*(1+SPREAD),0)}</span>`; g.appendChild(d);});
   convertGold();
   showAgo();
 }
