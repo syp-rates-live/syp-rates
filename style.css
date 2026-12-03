@@ -26,3 +26,4 @@ h2{font-size:17px;margin:22px 4px 8px}
 .note{color:var(--m);font-size:12px;text-align:center;margin:20px 8px}
 
 *{font-style:normal!important}
+.sample{background:#fff3cd;color:#6a4b00;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;text-align:center;font-weight:700}.sample[hidden]{display:none}

@@ -29,6 +29,7 @@ async function load(){
 function render(){
   if(!last) return; const {r,xau,fx}=last, u=r.usd, t=T[lang];
   $("usd-sell").textContent=f(u.sell); $("usd-sell2").textContent=f(u.sell); $("usd-buy").textContent=f(u.buy);
+  $("sample").hidden=!r._sample;
   const uc = pct(u.sell,u.prev_sell); chg($("usd-chg"),uc);
   const box=$("cur"); box.querySelectorAll(".tr:not(.th)").forEach(e=>e.remove());
   CURS.forEach(x=>{ const per=fx&&fx[x.c]; if(!per) return; const mid=(u.buy+u.sell)/2/per, b=mid*(1-SPREAD), s=mid*(1+SPREAD);
