@@ -20,21 +20,53 @@ const pct = (a,b) => (a&&b) ? (a-b)/b*100 : null;
 function chg(el,v){ if(v==null){el.textContent="--";el.className="chg";return;}
   el.textContent=(v>0?"▲ +":v<0?"▼ ":"")+v.toFixed(2)+"%"; el.className="chg "+(v>0?"up":v<0?"dn":""); }
 async function j(u){ const r = await fetch(u,{cache:"no-store"}); if(!r.ok) throw new Error(u); return r.json(); }
+const SYPNOW="https://sypnow.com/api/v1/";
+let chgCache={t:0,v:{}};
+async function marketRates(){
+  const j1=await j(SYPNOW+"rates/latest?type=market&city=damascus");
+  if(!j1.success) throw new Error("sypnow");
+  const mk={}; let ts=null;
+  j1.data.forEach(x=>{ if(x.quote==="SYP"){ mk[x.base]={buy:x.buy,sell:x.sell}; ts=ts&&ts>x.timestamp?ts:x.timestamp; } });
+  if(!mk.USD) throw new Error("no usd");
+  return {mk,ts,src:"SYPNow"};
+}
+async function marketFallback(){
+  const b=await j("https://banksyria.com/api/rates");
+  const q=b.quotes.filter(x=>x.market==="street"&&x.buy&&x.sell).sort((x,y)=>y.observedAt.localeCompare(x.observedAt))[0];
+  if(!q) throw new Error("no street");
+  return {mk:{USD:{buy:q.buy,sell:q.sell}},ts:q.observedAt,src:"Bank Syria"};
+}
+async function changes(){
+  if(Date.now()-chgCache.t<600000) return chgCache.v;
+  const out={};
+  await Promise.all(["USD","EUR","SAR","TRY","AED"].map(async c=>{
+    try{ const s=await j(SYPNOW+`rates/series?pair=${c}_SYP&type=market&range=1d`); out[c]=s.data.stats.changePct; }catch(e){}
+  }));
+  if(Object.keys(out).length){chgCache={t:Date.now(),v:out};}
+  return out;
+}
 async function load(){
-  const [rates,gold,fx] = await Promise.allSettled([j("rates.json?t="+Date.now()),j(GOLD_API),j(FX_API)]);
-  if(rates.status!=="fulfilled") throw new Error("rates");
-  last = {r:rates.value, xau: gold.value?.price, fx: fx.value?.rates, ts:new Date(rates.value.updated)};
+  const [m,gold,fx,ch] = await Promise.allSettled([marketRates().catch(()=>marketFallback()),j(GOLD_API),j(FX_API),changes()]);
+  let r;
+  if(m.status==="fulfilled"){
+    const x=m.value; r={usd:{buy:x.mk.USD.buy,sell:x.mk.USD.sell}, mk:x.mk, chg:(ch.value||{}), updated:x.ts, src:x.src};
+  } else {
+    const rr=await j("rates.json?t="+Date.now()); r=Object.assign({},rr,{chg:{}});
+  }
+  last = {r, xau: gold.value?.price, fx: fx.value?.rates, ts:new Date(r.updated)};
   render(); $("dot").className="dot";
 }
 var render=function(){
   if(!last) return; const {r,xau,fx}=last, u=r.usd, t=T[lang];
   $("usd-sell").textContent=f(u.sell); $("usd-sell2").textContent=f(u.sell); $("usd-buy").textContent=f(u.buy);
-  $("sample").hidden=!r._sample;
-  const uc = pct(u.sell,u.prev_sell); chg($("usd-chg"),uc);
+  $("sample").hidden=!r._sample; $("src").hidden=!r.src; if(r.src) $("src").innerHTML=(lang==="ar"?"المصدر: ":"Source: ")+"<a href=\"https://sypnow.com\" target=\"_blank\" rel=\"noopener\">"+(r.src==="SYPNow"?"SYPNow":"Bank Syria")+"</a>";
+  const uc = r.chg&&r.chg.USD!=null ? r.chg.USD : pct(u.sell,u.prev_sell); chg($("usd-chg"),uc);
   const box=$("cur"); box.querySelectorAll(".tr:not(.th)").forEach(e=>e.remove());
-  CURS.forEach(x=>{ const per=fx&&fx[x.c]; if(!per) return; const mid=(u.buy+u.sell)/2/per, b=mid*(1-SPREAD), s=mid*(1+SPREAD);
+  CURS.forEach(x=>{ let b,s,cc=uc; const m=r.mk&&r.mk[x.c];
+    if(m){b=m.buy;s=m.sell; if(r.chg&&r.chg[x.c]!=null) cc=r.chg[x.c];}
+    else {const per=fx&&fx[x.c]; if(!per) return; const mid=(u.buy+u.sell)/2/per; b=mid*(1-SPREAD); s=mid*(1+SPREAD);}
     const d=document.createElement("div"); d.className="tr";
-    d.innerHTML=`<span class="n">${x.c}<small>${lang==="ar"?x.ar:x.en}</small></span><span>${f(b)}</span><span>${f(s)}</span><span class="chg ${uc>0?"up":uc<0?"dn":""}">${uc==null?"--":uc.toFixed(2)+"%"}</span>`;
+    d.innerHTML=`<span class="n">${x.c}<small>${lang==="ar"?x.ar:x.en}</small></span><span>${f(b)}</span><span>${f(s)}</span><span class="chg ${cc>0?"up":cc<0?"dn":""}">${cc==null?"--":cc.toFixed(2)+"%"}</span>`;
     box.appendChild(d);});
   $("xau").textContent="$"+f(xau); chg($("xau-chg"),pct(xau,r.prev_xau_usd));
   const g=$("gold"); g.querySelectorAll(".tr:not(.th)").forEach(e=>e.remove());
@@ -55,7 +87,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});
 const CODES=["SYP","USD","EUR","SAR","TRY","AED"];
 function rateSYP(c){ // returns {buy,sell} SYP per 1 unit
   if(!last) return null; const u=last.r.usd; if(c==="USD") return {buy:u.buy,sell:u.sell};
-  const per=last.fx&&last.fx[c]; if(!per) return null; const mid=(u.buy+u.sell)/2/per; return {buy:mid*(1-SPREAD),sell:mid*(1+SPREAD)};
+  if(last.r.mk&&last.r.mk[c]) return last.r.mk[c]; const per=last.fx&&last.fx[c]; if(!per) return null; const mid=(u.buy+u.sell)/2/per; return {buy:mid*(1-SPREAD),sell:mid*(1+SPREAD)};
 }
 function convert(){
   const amt=parseFloat($("amt").value), f_=$("from").value, t_=$("to").value, out=$("res"), note=$("cnote");
