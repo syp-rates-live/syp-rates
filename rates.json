@@ -1,0 +1,6 @@
+{
+  "_note": "SAMPLE values for the draft. Replace with real market rates. Amounts are NEW Syrian lira (SYP).",
+  "updated": "2026-12-03T09:00:00Z",
+  "usd": { "buy": 153.25, "sell": 154.00, "prev_buy": 155.50, "prev_sell": 156.25 },
+  "prev_xau_usd": 3662.0
+}

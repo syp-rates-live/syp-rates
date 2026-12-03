@@ -1,0 +1,28 @@
+@font-face{font-family:"TajawalLocal";font-weight:400;font-style:normal;src:url(tajawal-400.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"TajawalLocal";font-weight:700;font-style:normal;src:url(tajawal-700.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"TajawalLocal";font-weight:800;font-style:normal;src:url(tajawal-800.ttf) format("truetype");font-display:swap}
+:root{--g:#0b3d2e;--g2:#14684c;--bg:#f3f6f4;--c:#fff;--t:#14211b;--m:#6b7a72;--up:#0a8f4e;--dn:#d23a3a}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1511;--c:#16221c;--t:#e8f1ec;--m:#8da096}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font-family:Arial,"TajawalLocal",Tahoma,sans-serif;font-style:normal;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--g);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));position:sticky;top:0;z-index:2}
+.brand{display:flex;gap:10px;align-items:center}h1{font-size:19px;margin:0}
+#lang{background:#ffffff22;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}
+main{max-width:720px;margin:0 auto;padding:14px}
+.hero{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border-radius:18px;padding:18px;text-align:center}
+.label{opacity:.85}.big{font-size:52px;font-weight:800;margin:4px 0;font-variant-numeric:tabular-nums}
+.row2{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;align-items:center}
+.row2 small{opacity:.8}.status{margin-top:10px;font-size:13px;opacity:.85;display:flex;gap:6px;justify-content:center;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#7CFFB2;animation:p 2s infinite}.dot.off{background:#ffb74d;animation:none}
+@keyframes p{50%{opacity:.3}}
+h2{font-size:17px;margin:22px 4px 8px}
+.table{background:var(--c);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px #0001}
+.tr{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;padding:13px 14px;align-items:center;border-top:1px solid #8882;font-variant-numeric:tabular-nums}
+.tr:first-child{border-top:0}.th{color:var(--m);font-size:13px}
+.tr .n small{display:block;color:var(--m);font-size:12px}
+.chg{font-weight:700;direction:ltr;unicode-bidi:isolate}.chg.up{color:var(--up)}.chg.dn{color:var(--dn)}
+.hero .chg{background:#ffffff26;border-radius:8px;padding:3px 9px;color:#fff}
+.ounce{background:var(--c);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note{color:var(--m);font-size:12px;text-align:center;margin:20px 8px}
+
+*{font-style:normal!important}

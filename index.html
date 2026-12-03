@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أسعار الليرة السورية اليوم</title>
+<meta name="description" content="أسعار الدولار واليورو والريال والذهب مقابل الليرة السورية، تحديث كل دقيقة.">
+<meta name="theme-color" content="#0b3d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icon.svg" alt="" width="36" height="36"><h1>أسعار الليرة</h1></div>
+  <button id="lang" aria-label="language">EN</button>
+</header>
+<main>
+  <section class="hero" aria-live="polite">
+    <div class="label" data-i="usd">الدولار الأمريكي</div>
+    <div class="big" id="usd-sell">--</div>
+    <div class="row2">
+      <span><small data-i="buy">شراء</small> <b id="usd-buy">--</b></span>
+      <span><small data-i="sell">مبيع</small> <b id="usd-sell2">--</b></span>
+      <span id="usd-chg" class="chg">--</span>
+    </div>
+    <div class="status"><span id="dot" class="dot"></span><span id="updated">--</span></div>
+  </section>
+
+  <h2 data-i="cur">العملات</h2>
+  <div class="table" id="cur">
+    <div class="tr th"><span data-i="currency">العملة</span><span data-i="buy">شراء</span><span data-i="sell">مبيع</span><span data-i="chg">التغير</span></div>
+  </div>
+
+  <h2 data-i="gold">الذهب</h2>
+  <div class="ounce"><span data-i="ounce">الأونصة (دولار)</span> <b id="xau">--</b> <span id="xau-chg" class="chg">--</span></div>
+  <div class="table" id="gold">
+    <div class="tr th"><span data-i="karat">العيار</span><span data-i="buy">شراء</span><span data-i="sell">مبيع</span><span data-i="usdg">$/غ</span></div>
+  </div>
+
+  <p class="note" data-i="note">الأسعار إرشادية وقد تختلف بين المحافظات والصرافين. لا يعتبر هذا الموقع عرضاً للبيع أو الشراء.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
