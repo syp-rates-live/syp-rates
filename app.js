@@ -2,6 +2,7 @@ const REFRESH_MS = 60000;
 const GOLD_API = "https://api.gold-api.com/price/XAU";
 const FX_API = "https://open.er-api.com/v6/latest/USD";
 const CUR={
+SYP:["sy","الليرة السورية","Syrian Pound"],
 USD:["us","الدولار الأمريكي","US Dollar"],EUR:["eu","اليورو","Euro"],SAR:["sa","الريال السعودي","Saudi Riyal"],AED:["ae","الدرهم الإماراتي","UAE Dirham"],EGP:["eg","الجنيه المصري","Egyptian Pound"],TRY:["tr","الليرة التركية","Turkish Lira"],
 GBP:["gb","الجنيه الإسترليني","British Pound"],JOD:["jo","الدينار الأردني","Jordanian Dinar"],LBP:["lb","الليرة اللبنانية","Lebanese Pound"],KWD:["kw","الدينار الكويتي","Kuwaiti Dinar"],QAR:["qa","الريال القطري","Qatari Riyal"],IQD:["iq","الدينار العراقي","Iraqi Dinar"],BHD:["bh","الدينار البحريني","Bahraini Dinar"],OMR:["om","الريال العماني","Omani Rial"],LYD:["ly","الدينار الليبي","Libyan Dinar"],CHF:["ch","الفرنك السويسري","Swiss Franc"],SEK:["se","الكرونة السويدية","Swedish Krona"],NOK:["no","الكرونة النرويجية","Norwegian Krone"],DKK:["dk","الكرونة الدنماركية","Danish Krone"],CAD:["ca","الدولار الكندي","Canadian Dollar"],AUD:["au","الدولار الأسترالي","Australian Dollar"],NZD:["nz","الدولار النيوزيلندي","New Zealand Dollar"],RUB:["ru","الروبل الروسي","Russian Ruble"],CNY:["cn","اليوان الصيني","Chinese Yuan"],JPY:["jp","الين الياباني","Japanese Yen"],SGD:["sg","الدولار السنغافوري","Singapore Dollar"],MYR:["my","الرينغيت الماليزي","Malaysian Ringgit"],DZD:["dz","الدينار الجزائري","Algerian Dinar"],MAD:["ma","الدرهم المغربي","Moroccan Dirham"],TND:["tn","الدينار التونسي","Tunisian Dinar"],BRL:["br","الريال البرازيلي","Brazilian Real"],ZAR:["za","الراند الجنوب أفريقي","South African Rand"]};
 const MAIN=["USD","EUR","SAR","AED","EGP","TRY"];
@@ -70,7 +71,7 @@ var render=function(){
   $("sample").hidden=!r._sample; $("src").hidden=!r.src; if(r.src) $("src").innerHTML=(lang==="ar"?"المصدر: ":"Source: ")+"<a href=\"https://sypnow.com\" target=\"_blank\" rel=\"noopener\">"+(r.src==="SYPNow"?"SYPNow":"Bank Syria")+"</a>";
   const uc = r.chg&&r.chg.USD!=null ? r.chg.USD : pct(u.sell,u.prev_sell); chg($("usd-chg"),uc);
   const box=$("cur"); box.querySelectorAll(".tr:not(.th)").forEach(e=>e.remove());
-  const rows=showAll?[...MAIN,...Object.keys(CUR).filter(c=>!MAIN.includes(c))]:MAIN;
+  const rows=showAll?[...MAIN,...Object.keys(CUR).filter(c=>!MAIN.includes(c)&&c!=="SYP")]:MAIN;
   rows.forEach(c=>{ const m=r.mk&&r.mk[c]; let b,s,cc=null;
     if(m){b=m.buy;s=m.sell; cc=r.chg&&r.chg[c]!=null?r.chg[c]:(c==="USD"?uc:null);}
     else if(MAIN.includes(c)){const per=fx&&fx[c]; if(!per) return; const mid=(u.buy+u.sell)/2/per; b=mid*(1-SPREAD); s=mid*(1+SPREAD); cc=uc;}
@@ -89,14 +90,14 @@ var render=function(){
 }
 function setLang(){ const t=T[lang]; document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]); $("lang").textContent=lang==="ar"?"EN":"عربي";
-  document.title=lang==="ar"?"أسعار الليرة السورية اليوم":"Syrian Lira Rates Today"; render(); }
+  if(typeof fillSelects==="function"&&$("from").options.length) fillSelects(); document.title=lang==="ar"?"أسعار الليرة السورية اليوم":"Syrian Lira Rates Today"; render(); }
 $("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("lang",lang);setLang();};
 async function tick(){ try{await load();}catch(e){$("dot").className="dot off";} }
 setLang(); tick(); setInterval(tick,REFRESH_MS);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});
 
 // ---- converter ----
-const CODES=["SYP",...MAIN,...Object.keys(CUR).filter(c=>!MAIN.includes(c))];
+const CODES=["SYP",...MAIN,...Object.keys(CUR).filter(c=>!MAIN.includes(c)&&c!=="SYP")];
 function rateSYP(c){ // returns {buy,sell} SYP per 1 unit
   if(!last) return null; const u=last.r.usd; if(c==="USD") return {buy:u.buy,sell:u.sell};
   if(last.r.mk&&last.r.mk[c]) return last.r.mk[c]; const per=last.fx&&last.fx[c]; if(!per) return null; const mid=(u.buy+u.sell)/2/per; return {buy:mid*(1-SPREAD),sell:mid*(1+SPREAD)};
@@ -112,8 +113,8 @@ function convert(){
   out.textContent=v==null?"--":f(v, t_==="SYP"?0:2)+" "+t_;
   note.textContent=used?T[lang].rateused+": "+used:"";
 }
-(function(){ for(const id of ["from","to"]) $(id).innerHTML=CODES.map(c=>`<option>${c}</option>`).join("");
-  $("from").value="USD"; $("to").value="SYP";
+function fillSelects(){ for(const id of ["from","to"]){ const el=$(id), v=el.value; el.innerHTML=CODES.map(c=>`<option value="${c}">${c} - ${lang==="ar"?CUR[c][1]:CUR[c][2]}</option>`).join(""); if(v) el.value=v; } }
+(function(){ fillSelects(); $("from").value="USD"; $("to").value="SYP";
   ["amt","from","to"].forEach(id=>$(id).addEventListener("input",convert));
   $("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=a;convert();};
   const _r=render; render=function(){_r();convert();}; })();

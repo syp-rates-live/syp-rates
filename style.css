@@ -45,3 +45,4 @@ body{overflow-x:hidden}.conv,.crow{min-width:0;max-width:100%}.crow input,.crow 
 .chg.up{background:var(--up);color:#fff}.chg.dn{background:var(--dn);color:#fff}
 .hero .chg{background:#ffffff26;color:#fff;font-size:inherit}.hero .chg.up{background:var(--up)}.hero .chg.dn{background:var(--dn)}
 .tr .chg{justify-self:center}
+.crow select{flex:0 0 58%;width:58%;font-size:15px;text-overflow:ellipsis}.crow input,.crow output{font-size:20px}
