@@ -1,0 +1,34 @@
+name: gold-history
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append gold price
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, datetime
+          p = json.load(urllib.request.urlopen("https://api.gold-api.com/price/XAU", timeout=20))["price"]
+          now = datetime.datetime.utcnow()
+          try:
+              d = json.load(open("gold.json"))
+          except Exception:
+              d = {"points": []}
+          cutoff = now - datetime.timedelta(hours=30)
+          pts = [x for x in d["points"] if datetime.datetime.strptime(x["t"], "%Y-%m-%dT%H:%M:%SZ") > cutoff]
+          pts.append({"t": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "p": round(p, 2)})
+          json.dump({"points": pts}, open("gold.json", "w"))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "gold-bot"
+          git config user.email "gold-bot@users.noreply.github.com"
+          git add gold.json
+          git commit -m "gold price" || exit 0
+          git push
