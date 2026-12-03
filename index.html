@@ -28,6 +28,15 @@
     <div class="status"><span id="dot" class="dot"></span><span id="updated">--</span></div>
   </section>
 
+  <h2 data-i="conv">محوّل العملات</h2>
+  <section class="conv">
+    <div class="crow"><input id="amt" type="number" inputmode="decimal" min="0" value="100" aria-label="amount">
+      <select id="from" aria-label="from"></select></div>
+    <button id="swap" aria-label="swap">⇅</button>
+    <div class="crow"><output id="res">--</output><select id="to" aria-label="to"></select></div>
+    <div class="cnote" id="cnote"></div>
+  </section>
+
   <h2 data-i="cur">العملات</h2>
   <div class="table" id="cur">
     <div class="tr th"><span data-i="currency">العملة</span><span data-i="buy">شراء</span><span data-i="sell">مبيع</span><span data-i="chg">التغير</span></div>
