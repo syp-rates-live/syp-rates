@@ -94,7 +94,7 @@ var render=function(){
   if(xau) KARATS.forEach(k=>{ const usdg=xau/OZ*k.p; let sypg=usdg*usdMid;
     const sg=last.sgd&&last.sgd.karatPerGramSyp; if(sg&&sg["k"+k.k]) sypg=sg["k"+k.k]; else if(sg&&sg.k24) sypg=sg.k24*k.p;
     const d=document.createElement("div"); d.className="tr";
-    const gcls=gch>0?"up":gch<0?"dn":"", gtxt=gch==null?"--":(gch>0?"+":"")+gch.toFixed(2)+"%"; d.innerHTML=`<span class="n"><img class="fl gb" src="gold-bar.svg?v=20261203d" alt="" width="34" height="24"><span class="nt">${k.k}K<span class="chg ${gcls}">${gtxt}</span><small><bdi>$${f(usdg)} / g</bdi></small></span></span><span>${f(sypg*(1-SPREAD),0)}</span><span>${f(sypg*(1+SPREAD),0)}</span>`; g.appendChild(d);});
+    const gcls=gch>0?"up":gch<0?"dn":"", gtxt=gch==null?"--":(gch>0?"+":"")+gch.toFixed(2)+"%"; d.innerHTML=`<span class="n"><img class="fl gb" src="gold-bar.svg?v=20261203e" alt="" width="34" height="24"><span class="nt">${k.k}K<span class="chg ${gcls}">${gtxt}</span><small><bdi>$${f(usdg)} / g</bdi></small></span></span><span>${f(sypg*(1-SPREAD),0)}</span><span>${f(sypg*(1+SPREAD),0)}</span>`; g.appendChild(d);});
   convertGold();
   showAgo();
 }

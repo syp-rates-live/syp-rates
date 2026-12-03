@@ -61,3 +61,4 @@ body{overflow-x:hidden}.conv,.crow{min-width:0;max-width:100%}.crow input,.crow 
 .ounce small{display:block;opacity:.9;font-size:14px}.ounce b{display:block;font-size:34px;direction:ltr;margin-top:4px}
 .ounce .oc{text-align:end}.ounce .chg,.ounce .chg.up,.ounce .chg.dn{background:transparent;font-size:28px;padding:0;min-width:0;display:block;color:#fff}.ounce .chg.up{color:#d9ffe0}.ounce .chg.dn{color:#ffd6d6}
 #gold .tr{grid-template-columns:1.5fr 1fr 1fr}#gold .tr .nt .chg{display:block;margin:4px 0;font-size:13px;padding:3px 8px;min-width:0;width:max-content;justify-self:start}
+#gold .tr .nt small{direction:ltr;unicode-bidi:isolate;text-align:right}[dir=ltr] #gold .tr .nt small{text-align:left}
