@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b3d2e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=20261203b">
+<link rel="stylesheet" href="style.css?v=20261203c">
 </head>
 <body>
 <header>
@@ -30,12 +30,21 @@
   </section>
 
   <h2 data-i="conv">محوّل العملات</h2>
+  <div class="tabs"><button class="tab on" data-p="cur" data-i="tabcur">محوّل عملات</button><button class="tab" data-p="gold" data-i="tabgold">محوّل ذهب</button></div>
+  <div id="pane-cur">
   <section class="conv">
     <div class="crow"><input id="amt" type="number" inputmode="decimal" min="0" value="100" aria-label="amount">
       <select id="from" aria-label="from"></select></div>
     <button id="swap" aria-label="swap">⇅</button>
     <div class="crow"><output id="res">--</output><select id="to" aria-label="to"></select></div>
     <div class="cnote" id="cnote"></div>
+  </section>
+  </div>
+  <section class="conv" id="pane-gold" hidden>
+    <div class="crow"><input id="gw" type="number" inputmode="decimal" min="0" value="10" aria-label="grams"><select id="gk" aria-label="karat"><option value="24">24K</option><option value="21" selected>21K</option><option value="18">18K</option><option value="14">14K</option></select></div>
+    <div class="cnote" data-i="gram">الوزن بالغرام</div>
+    <div class="crow"><output id="gres">--</output><select id="gcur" aria-label="currency"></select></div>
+    <div class="cnote" id="gnote"></div>
   </section>
 
   <h2 data-i="cur">العملات</h2>
@@ -48,12 +57,12 @@
   <h2 data-i="gold">الذهب</h2>
   <div class="ounce"><span data-i="ounce">الأونصة (دولار)</span> <b id="xau">--</b> <span id="xau-chg" class="chg">--</span></div>
   <div class="table" id="gold">
-    <div class="tr th"><span data-i="karat">العيار</span><span data-i="buy">شراء</span><span data-i="sell">مبيع</span><span data-i="usdg">$/غ</span></div>
+    <div class="tr th"><span data-i="karat">العيار</span><span data-i="buy">شراء</span><span data-i="sell">مبيع</span><span data-i="chg">التغير</span></div>
   </div>
 
   <p class="note" id="src" hidden></p>
   <p class="note" data-i="note">الأسعار إرشادية وقد تختلف بين المحافظات والصرافين. لا يعتبر هذا الموقع عرضاً للبيع أو الشراء.</p>
 </main>
-<script src="app.js?v=20261203b"></script>
+<script src="app.js?v=20261203c"></script>
 </body>
 </html>
