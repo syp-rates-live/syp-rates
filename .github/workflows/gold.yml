@@ -1,34 +1,77 @@
 name: gold-history
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: pma-gold-bulletin
+  cancel-in-progress: false
 jobs:
   record:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - name: Append gold price
+      - uses: actions/checkout@v6
+      - name: Fetch and validate official Syrian gold bulletin
         run: |
           python3 - <<'PY'
-          import json, urllib.request, datetime
-          p = json.load(urllib.request.urlopen("https://api.gold-api.com/price/XAU", timeout=20))["price"]
-          now = datetime.datetime.utcnow()
-          try:
-              d = json.load(open("gold.json"))
-          except Exception:
-              d = {"points": []}
-          cutoff = now - datetime.timedelta(hours=30)
-          pts = [x for x in d["points"] if datetime.datetime.strptime(x["t"], "%Y-%m-%dT%H:%M:%SZ") > cutoff]
-          pts.append({"t": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "p": round(p, 2)})
-          json.dump({"points": pts}, open("gold.json", "w"))
+          from datetime import datetime, timezone
+          import json
+          import math
+          from pathlib import Path
+          import time
+          from urllib.request import urlopen
+
+          base = 'https://pma.gov.sy/open-data/'
+          path = Path('gold-bulletin.json')
+          karats = {13: '24', 12: '21', 11: '18'}
+          def stamp(value):
+              # The portal displays these UTC fields at UTC+3 (Damascus time).
+              return datetime.strptime(value, '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc).isoformat().replace('+00:00', 'Z')
+          def fetch(dataset):
+              for attempt in range(3):
+                  try:
+                      with urlopen(base + dataset + '.json', timeout=20) as response:
+                          return json.load(response)['data']
+                  except (OSError, ValueError, KeyError):
+                      if attempt == 2:
+                          raise
+                      time.sleep(2 ** attempt)
+          def quote(row):
+              buy, sell = float(row['buy']), float(row['sale'])
+              if not (math.isfinite(sell) and 0 < buy <= sell):
+                  raise ValueError('Invalid buy/sell quote')
+              return {'buy': buy, 'sell': sell}
+          rows = {'syp': {}, 'usd': {}}
+          currencies = {1: 'syp', 5: 'usd'}
+          for row in fetch('prices'):
+              k, currency = karats.get(row['item_id']), currencies.get(row['currency_id'])
+              if k and currency:
+                  rows[currency][k] = dict(quote(row), updated=stamp(row['updated_at']))
+          if any(set(quotes) != set(karats.values()) for quotes in rows.values()):
+              raise ValueError('Bulletin is missing a required quote')
+          previous = json.loads(path.read_text()) if path.exists() else {}
+          stripped = {k: {f: q[f] for f in ('buy','sell','updated')} for k,q in previous.get('syp', {}).items()}
+          if stripped == rows['syp'] and previous.get('usd') == rows['usd']:
+              raise SystemExit(0)
+          hist = fetch('price-history')
+          for item, k in karats.items():
+              current = rows['syp'][k]
+              prior = [(stamp(row['created_at']), row) for row in hist if row['item_id'] == item and row['currency'] == 'syp' and stamp(row['created_at'])[:10] < current['updated'][:10]]
+              if prior:
+                  ts, row = max(prior, key=lambda entry: entry[0])
+                  current['previous'] = dict(quote(row), updated=ts)
+          snapshot = {'source': 'https://pma.gov.sy/prices', 'syp': rows['syp'], 'usd': rows['usd']}
+          path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2, sort_keys=True) + '\n')
           PY
-      - name: Commit
+      - name: Save updated bulletin
         run: |
-          git config user.name "gold-bot"
-          git config user.email "gold-bot@users.noreply.github.com"
-          git add gold.json
-          git commit -m "gold price" || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add gold-bulletin.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Update Syrian gold bulletin'
+          git pull --rebase origin "$GITHUB_REF_NAME"
           git push
