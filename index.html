@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b3d2e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=20261203e">
+<link rel="stylesheet" href="style.css?v=20261210b">
 </head>
 <body>
 <header>
@@ -41,7 +41,7 @@
   </section>
   </div>
   <section class="conv" id="pane-gold" hidden>
-    <div class="crow"><input id="gw" type="number" inputmode="decimal" min="0" value="10" aria-label="grams"><select id="gk" aria-label="karat"><option value="24">24K</option><option value="21" selected>21K</option><option value="18">18K</option><option value="14">14K</option></select></div>
+    <div class="crow"><input id="gw" type="number" inputmode="decimal" min="0" value="10" aria-label="grams"><select id="gk" aria-label="karat"><option value="24">24K</option><option value="21" selected>21K</option><option value="18">18K</option></select></div>
     <div class="cnote" data-i="gram">الوزن بالغرام</div>
     <div class="crow"><output id="gres">--</output><select id="gcur" aria-label="currency"></select></div>
     <div class="cnote" id="gnote"></div>
@@ -54,15 +54,16 @@
 
   <button id="more" class="more"></button>
 
-  <h2 class="gh"><img src="gold-bar.svg?v=20261203e" alt="" width="34" height="24"><span data-i="gold">الذهب</span></h2>
-  <div class="ounce"><div><small data-i="ounce">الأونصة (دولار)</small><b id="xau">--</b></div><div class="oc"><span id="xau-chg" class="chg">--</span><small data-i="h24">تغير 24 ساعة</small></div></div>
+  <h2 class="gh"><img src="gold-bar.svg?v=20261210b" alt="" width="34" height="24"><span data-i="gold">الذهب</span></h2>
+  <div class="ounce"><div><small data-i="goldHero">غرام عيار 21 • مبيع (ليرة جديدة)</small><b id="gold-hero-price">--</b></div><div class="oc"><span id="gold-hero-change" class="chg">--</span><small data-i="goldChange">التغيّر عن النشرة السابقة</small></div></div>
   <div class="table" id="gold">
     <div class="tr th"><span data-i="karat">العيار</span><span data-i="buy">شراء</span><span data-i="sell">مبيع</span></div>
   </div>
 
+  <p class="note"><span id="gold-status"></span><br><a id="gold-source" href="https://pma.gov.sy/prices" target="_blank" rel="noopener">الهيئة العامة لإدارة المعادن الثمينة</a><br><span id="gold-note"></span></p>
   <p class="note" id="src" hidden></p>
   <p class="note" data-i="note">الأسعار إرشادية وقد تختلف بين المحافظات والصرافين. لا يعتبر هذا الموقع عرضاً للبيع أو الشراء.</p>
 </main>
-<script src="app.js?v=20261203e"></script>
+<script src="app.js?v=20261210b"></script>
 </body>
 </html>
