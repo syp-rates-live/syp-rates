@@ -18,7 +18,7 @@
 <main>
   <div id="sample" class="sample" hidden>أسعار الدولار والعملات تجريبية حالياً، وليست أسعار السوق الحقيقية. | USD/SYP prices are sample data for now.</div>
   <section class="hero" aria-live="polite">
-    <div class="live"><span class="ld"></span><span data-i="live">مباشر - يتحدث تلقائياً كل دقيقة</span></div>
+    <div class="live"><span class="ld"></span><span data-i="live">يتحقق من التحديث كل دقيقة</span></div>
     <div class="label"><img class="fl" src="flag-us.svg" alt="" width="30" height="21"> <span data-i="usd">الدولار الأمريكي</span></div>
     <div class="big" id="usd-sell">--</div>
     <div class="row2">
@@ -62,8 +62,10 @@
 
   <p class="note"><span id="gold-status"></span><br><a id="gold-source" href="https://pma.gov.sy/prices" target="_blank" rel="noopener">الهيئة العامة لإدارة المعادن الثمينة</a><br><span id="gold-note"></span></p>
   <p class="note" id="src" hidden></p>
+  <p class="note" id="fx-credit" hidden><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates by Exchange Rate API</a></p>
   <p class="note" data-i="note">الأسعار إرشادية وقد تختلف بين المحافظات والصرافين. لا يعتبر هذا الموقع عرضاً للبيع أو الشراء.</p>
 </main>
-<script src="app.js?v=20261210b"></script>
+<script type="application/json" id="public-seed">{"usd":{"buy":154.25,"sell":154.75,"updated":"2026-12-10T07:27:23.000Z","city":"Syria (general)","source":"https://banksyria.com/developers"},"gold":{"source":"https://pma.gov.sy/prices","syp":{"18":{"buy":13950.0,"previous":{"buy":13950.0,"sell":14250.0,"updated":"2026-12-09T07:27:24Z"},"sell":14250.0,"updated":"2026-12-10T07:24:38Z"},"21":{"buy":16350.0,"previous":{"buy":16350.0,"sell":16650.0,"updated":"2026-12-09T07:26:51Z"},"sell":16650.0,"updated":"2026-12-10T07:24:35Z"},"24":{"buy":18850.0,"previous":{"buy":18850.0,"sell":19150.0,"updated":"2026-12-09T07:26:13Z"},"sell":19150.0,"updated":"2026-12-10T07:24:26Z"}},"usd":{"18":{"buy":90.0,"sell":92.0,"updated":"2026-12-10T07:24:38Z"},"21":{"buy":105.5,"sell":107.5,"updated":"2026-12-10T07:24:35Z"},"24":{"buy":121.5,"sell":123.5,"updated":"2026-12-10T07:24:26Z"}}}}</script>
+<script src="app-20261210c.js"></script>
 </body>
 </html>
