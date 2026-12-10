@@ -1,5 +1,6 @@
 const REFRESH_MS = 60000;
-const GOLD_API = "https://api.gold-api.com/price/XAU";
+const GOLD_BULLETIN = "https://raw.githubusercontent.com/syp-rates-live/syp-rates/main/gold-bulletin.json";
+const GOLD_SOURCE = "https://pma.gov.sy/prices";
 const FX_API = "https://open.er-api.com/v6/latest/USD";
 const CUR={
 SYP:["sy","الليرة السورية","Syrian Pound"],
@@ -14,12 +15,12 @@ const CURS_OLD = [
   {c:"TRY",ar:"الليرة التركية",en:"Turkish Lira"},{c:"AED",ar:"الدرهم الإماراتي",en:"UAE Dirham"}
 ];
 const FLAG={USD:"us",EUR:"eu",SAR:"sa",TRY:"tr",AED:"ae",SYP:"sy"};
-const KARATS = [{k:24,p:1},{k:21,p:0.875},{k:18,p:0.75},{k:14,p:0.585}];
-const OZ = 31.1035, SPREAD = 0.01;
+const KARATS = [24,21,18];
+const SPREAD = 0.01;
 const T = {
- ar:{live:"مباشر - يتحدث تلقائياً كل دقيقة",ago:"آخر تحديث",more:"عرض كل العملات",less:"عرض أقل",usd:"الدولار الأمريكي",conv:"محوّل العملات",tabcur:"محوّل عملات",tabgold:"محوّل ذهب",gram:"الوزن بالغرام",rateused:"السعر المستخدم",buy:"شراء",sell:"مبيع",cur:"العملات",currency:"العملة",chg:"التغير",gold:"الذهب",h24:"تغير 24 ساعة",ounce:"الأونصة (دولار)",karat:"العيار",usdg:"$/غ",
+ ar:{live:"مباشر - يتحدث تلقائياً كل دقيقة",ago:"آخر تحديث",more:"عرض كل العملات",less:"عرض أقل",usd:"الدولار الأمريكي",conv:"محوّل العملات",tabcur:"محوّل عملات",tabgold:"محوّل ذهب",gram:"الوزن بالغرام",rateused:"السعر المستخدم",buy:"شراء",sell:"مبيع",cur:"العملات",currency:"العملة",chg:"التغير",gold:"الذهب",h24:"تغير 24 ساعة",goldHero:"غرام عيار 21 • مبيع (ليرة جديدة)", goldChange:"التغيّر عن النشرة السابقة", goldNo:"نشرة الذهب غير متاحة", goldOld:"آخر نشرة متاحة", goldInfo:"سعر الغرام الرسمي، قبل أجور الصياغة.", goldSource:"الهيئة العامة لإدارة المعادن الثمينة",karat:"العيار",usdg:"$/غ",
      note:"الأسعار إرشادية وقد تختلف بين المحافظات والصرافين. لا يعتبر هذا الموقع عرضاً للبيع أو الشراء.",upd:"آخر تحديث",stale:"تعذر التحديث، يعرض آخر بيانات"},
- en:{live:"Live - auto-updates every minute",ago:"Last updated",more:"View all currencies",less:"Show less",usd:"US Dollar",conv:"Converter",tabcur:"Currency converter",tabgold:"Gold converter",gram:"Weight in grams",rateused:"Rate used",buy:"Buy",sell:"Sell",cur:"Currencies",currency:"Currency",chg:"Change",gold:"Gold",h24:"24h change",ounce:"Ounce (USD)",karat:"Karat",usdg:"$/g",
+ en:{live:"Live - auto-updates every minute",ago:"Last updated",more:"View all currencies",less:"Show less",usd:"US Dollar",conv:"Converter",tabcur:"Currency converter",tabgold:"Gold converter",gram:"Weight in grams",rateused:"Rate used",buy:"Buy",sell:"Sell",cur:"Currencies",currency:"Currency",chg:"Change",gold:"Gold",h24:"24h change",goldHero:"21K gram • Sell (new SYP)", goldChange:"Change vs previous bulletin", goldNo:"Gold bulletin unavailable", goldOld:"Last available bulletin", goldInfo:"Official gram prices before crafting fees.", goldSource:"Precious Metals Authority of Syria",karat:"Karat",usdg:"$/g",
      note:"Prices are indicative and may differ between cities and exchangers. Not an offer to buy or sell.",upd:"Updated",stale:"Update failed, showing last data"}
 };
 let lang = localStorage.getItem("lang") || "ar", last = null;
@@ -55,24 +56,21 @@ async function changes(){
   return out;
 }
 async function load(){
-  const [m,gold,fx,ch,sg,gh,kr] = await Promise.allSettled([marketRates().catch(()=>marketFallback()),j(GOLD_API),j(FX_API),changes(),j(SYPNOW+"gold"),j("gold.json?t="+Math.floor(Date.now()/300000)),j("https://api.kraken.com/0/public/OHLC?pair=PAXGUSD&interval=60")]);
+  const [m,fx,ch,gb] = await Promise.allSettled([marketRates().catch(()=>marketFallback()),j(FX_API),changes(),j(GOLD_BULLETIN).catch(()=>j("gold-bulletin.json"))]);
   let r;
   if(m.status==="fulfilled"){
     const x=m.value; r={usd:{buy:x.mk.USD.buy,sell:x.mk.USD.sell}, mk:x.mk, chg:(ch.value||{}), updated:x.ts, src:x.src};
   } else {
     const rr=await j("rates.json?t="+Date.now()); r=Object.assign({},rr,{chg:{}});
   }
-  const sgd=sg.status==="fulfilled"&&sg.value.success&&!sg.value.data.stale?sg.value.data:null;
-  const xau=gold.value?.price ?? sgd?.goldUsdPerOz;
-  let xchg=null, xsrc="";
-  try{ const kd=kr.value&&kr.value.result; const kc=kd&&kd[Object.keys(kd).find(k=>k!=="last")]; if(kc&&kc.length>30){ const now=Date.now()/1000; let ref=null; for(const c of kc){ if(c[0]>=now-86400-1800){ref=c;break;} } const cur=parseFloat(kc[kc.length-1][4]); if(ref&&cur){ xchg=(cur-parseFloat(ref[1]))/parseFloat(ref[1])*100; xsrc="24h"; } } }catch(e){}
-  const pts=(gh.value&&gh.value.points)||[];
-  if(xchg==null&&xau&&pts.length){ const target=Date.now()-86400000; let ref=null; for(const p of pts){ if(new Date(p.t).getTime()<=target) ref=p; } if(!ref) ref=pts[0]; xchg=(xau-ref.p)/ref.p*100; xsrc="hist"; }
-  last = {r, xau, sgd, xchg, xsrc, fx: fx.value?.rates, ts:new Date(r.updated)};
+  const raw=gb.value;
+  const valid=q=>q&&Number.isFinite(q.buy)&&q.buy>0&&Number.isFinite(q.sell)&&q.sell>=q.buy&&Number.isFinite(Date.parse(q.updated));
+  const bulletin=raw?.source===GOLD_SOURCE&&KARATS.every(k=>valid(raw.syp?.[k])&&valid(raw.usd?.[k]))?raw:last?.bulletin;
+  last = {r, bulletin, fx: fx.value?.rates, ts:new Date(r.updated)};
   render(); $("dot").className="dot";
 }
 var render=function(){
-  if(!last) return; const {r,xau,fx}=last, u=r.usd, t=T[lang];
+  if(!last) return; const {r,fx}=last, u=r.usd, t=T[lang];
   $("usd-sell").textContent=f(u.sell); $("usd-sell2").textContent=f(u.sell); $("usd-buy").textContent=f(u.buy);
   $("sample").hidden=!r._sample; $("src").hidden=!r.src; if(r.src) $("src").innerHTML=(lang==="ar"?"المصدر: ":"Source: ")+"<a href=\"https://sypnow.com\" target=\"_blank\" rel=\"noopener\">"+(r.src==="SYPNow"?"SYPNow":"Bank Syria")+"</a>";
   const uc = r.chg&&r.chg.USD!=null ? r.chg.USD : pct(u.sell,u.prev_sell); chg($("usd-chg"),uc);
@@ -87,14 +85,7 @@ var render=function(){
     d.innerHTML=`<span class="n"><img class="fl" src="${flagSrc(c)}" alt="" width="34" height="24" loading="lazy" onerror="this.style.visibility='hidden'"><span class="nt">${c}<small>${lang==="ar"?x[1]:x[2]}</small></span></span><span>${f(b,dp)}</span><span>${f(s,dp)}</span><span class="chg ${cc>0?"up":cc<0?"dn":""}">${cc==null?"--":(cc>0?"+":"")+cc.toFixed(2)+"%"}</span>`;
     box.appendChild(d);});
   $("more").textContent=showAll?t.less:t.more;
-  $("xau").textContent="$"+f(xau); chg($("xau-chg"),last.xchg);
-  const g=$("gold"); g.querySelectorAll(".tr:not(.th)").forEach(e=>e.remove());
-  const usdMid=(u.buy+u.sell)/2, usdc=(r.chg&&r.chg.USD!=null)?r.chg.USD:null;
-  const gch=(last.xchg!=null&&usdc!=null)?((1+last.xchg/100)*(1+usdc/100)-1)*100:null;
-  if(xau) KARATS.forEach(k=>{ const usdg=xau/OZ*k.p; let sypg=usdg*usdMid;
-    const sg=last.sgd&&last.sgd.karatPerGramSyp; if(sg&&sg["k"+k.k]) sypg=sg["k"+k.k]; else if(sg&&sg.k24) sypg=sg.k24*k.p;
-    const d=document.createElement("div"); d.className="tr";
-    const gcls=gch>0?"up":gch<0?"dn":"", gtxt=gch==null?"--":(gch>0?"+":"")+gch.toFixed(2)+"%"; d.innerHTML=`<span class="n"><img class="fl gb" src="gold-bar.svg?v=20261203e" alt="" width="34" height="24"><span class="nt">${k.k}K<span class="chg ${gcls}">${gtxt}</span><small><bdi>$${f(usdg)} / g</bdi></small></span></span><span>${f(sypg*(1-SPREAD),0)}</span><span>${f(sypg*(1+SPREAD),0)}</span>`; g.appendChild(d);});
+  renderGold();
   convertGold();
   showAgo();
 }
@@ -137,14 +128,35 @@ function showAgo(){ if(!last) return; const t=T[lang]; const mins=Math.max(0,Mat
 setInterval(showAgo,30000);
 
 // ---- tabs + gold converter ----
-function goldSypPerGram(k){ if(!last) return null; const p=KARATS.find(x=>x.k===k).p; const sg=last.sgd&&last.sgd.karatPerGramSyp;
-  if(sg&&sg["k"+k]) return sg["k"+k]; if(sg&&sg.k24) return sg.k24*p; if(!last.xau) return null; return last.xau/OZ*p*(last.r.usd.buy+last.r.usd.sell)/2; }
-function convertGold(){ const out=$("gres"); if(!out||!last) return; const w=parseFloat($("gw").value), k=parseInt($("gk").value), cur=$("gcur").value;
-  const syp=goldSypPerGram(k); if(isNaN(w)||!syp){out.textContent="--";return;}
-  const total=w*syp; let v=null;
-  if(cur==="SYP") v=total; else { const r=rateSYP(cur); if(r) v=total/r.sell; }
-  out.textContent=v==null?"--":f(v,cur==="SYP"?0:2)+" "+cur;
-  $("gnote").textContent=`${k}K: ${f(syp,0)} SYP / g`; }
+function renderGold(){
+  const t=T[lang], bulletin=last.bulletin, q=bulletin?.syp?.[21], g=$("gold");
+  $("gold-hero-price").textContent=q?f(q.sell,0):"--";
+  chg($("gold-hero-change"),pct(q?.sell,q?.previous?.sell));
+  const status=$("gold-status"), note=$("gold-note"), source=$("gold-source");
+  source.textContent=t.goldSource;
+  note.textContent=t.goldInfo;
+  g.querySelectorAll(".tr:not(.th)").forEach(e=>e.remove());
+  if(!q){status.textContent=t.goldNo; return;}
+  const updated=new Date(q.updated);
+  const ts=new Intl.DateTimeFormat(lang==="ar"?"ar-SY-u-nu-latn":"en-GB",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Damascus"}).format(updated);
+  status.textContent=(Date.now()-updated.getTime()>36*3600000?t.goldOld:t.upd)+": "+ts+(lang==="ar"?" (دمشق)":" (Damascus)");
+  for(const k of KARATS){
+    const p=bulletin.syp[k], usd=bulletin.usd[k];
+    const d=document.createElement("div"); d.className="tr";
+    d.innerHTML=`<span class="n"><img class="fl gb" src="gold-bar.svg?v=20261210b" alt="" width="34" height="24"><span class="nt">${k}K<span class="chg"></span><small><bdi dir="ltr">$${f(usd.sell)} / g</bdi></small></span></span><span>${f(p.buy,0)}</span><span>${f(p.sell,0)}</span>`;
+    chg(d.querySelector(".chg"),pct(p.sell,p.previous?.sell)); g.appendChild(d);
+  }
+}
+function convertGold(){
+  const out=$("gres"), note=$("gnote"); if(!out||!last) return;
+  const w=parseFloat($("gw").value), k=parseInt($("gk").value), cur=$("gcur").value;
+  const bulletin=last.bulletin, q=bulletin?.syp[k], usd=bulletin?.usd[k];
+  if(!q||!usd||!Number.isFinite(w)||w<0){out.textContent="--";note.textContent="";return;}
+  const per=cur==="SYP"?q.sell:cur==="USD"?usd.sell:usd.sell*last.fx?.[cur];
+  const suffix=cur==="SYP"?(lang==="ar"?"ل.س جديدة":"new SYP"):cur;
+  out.textContent=Number.isFinite(per)?f(w*per,cur==="SYP"?0:2)+" "+suffix:"--";
+  note.textContent=`${k}K: ${f(q.sell,0)} `+(lang==="ar"?"ل.س جديدة / غرام":"new SYP / g");
+}
 function fillGoldSelects(){ const el=$("gcur"), v=el.value; el.innerHTML=CODES.map(c=>`<option value="${c}">${c} - ${lang==="ar"?CUR[c][1]:CUR[c][2]}</option>`).join(""); el.value=v||"SYP"; }
 (function(){ fillGoldSelects(); ["gw","gk","gcur"].forEach(id=>$(id).addEventListener("input",convertGold));
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b)); $("pane-cur").hidden=b.dataset.p!=="cur"; $("pane-gold").hidden=b.dataset.p!=="gold"; }); })();
